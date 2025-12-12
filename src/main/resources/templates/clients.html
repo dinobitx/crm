@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>CRM</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/css/clients.css}">
+
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+    <script th:src="@{/js/clients.js}"></script>
+</head>
+<body th:attr="data-username=${username}">
+<nav class="navbar navbar-expand navbar-dark px-3">
+    <a class="navbar-brand" href="#">CRM</a>
+    <div class="ms-auto d-flex align-items-center">
+        <span class="text-light me-3">
+            <b th:text="${username}">Username</b>
+        </span>
+        <span class="me-3 badge bg-warning text-dark notification-badge"
+              id="notificationCount">0</span>
+        <form th:action="@{/logout}" method="post" class="mb-0">
+            <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
+        </form>
+    </div>
+</nav>
+
+<div id="notificationsPanel" class="notifications-panel d-none">
+    <div class="notifications-panel-header">
+        <span>Notifications</span>
+        <button type="button" id="notificationsCloseBtn" class="btn btn-sm btn-outline-secondary">
+            ×
+        </button>
+    </div>
+    <div id="notificationsList" class="notifications-list"></div>
+    <div class="notifications-panel-footer">
+        <button type="button" id="markAllReadBtn" class="btn btn-sm btn-outline-primary">
+            Mark all as read
+        </button>
+    </div>
+</div>
+
+<div class="layout">
+    <div class="column column-border clients-col">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="panel-title" id="clientFormTitle">Create client</span>
+        </div>
+
+        <div class="input-group mb-2">
+            <input id="clientSearchInput" type="text" class="form-control" placeholder="Search clients"/>
+            <button id="clientSearchBtn" class="btn btn-primary" type="button">Search</button>
+        </div>
+
+        <div id="clientsList" class="mb-3"></div>
+
+        <hr/>
+
+        <div class="mb-2">
+            <input id="clientCompanyInput" type="text" class="form-control" placeholder="Company name"/>
+        </div>
+        <div class="mb-2">
+            <input id="clientIndustryInput" type="text" class="form-control" placeholder="Industry"/>
+        </div>
+        <div class="mb-2">
+            <input id="clientAddressInput" type="text" class="form-control" placeholder="Address"/>
+        </div>
+        <div class="d-flex gap-2">
+            <button id="saveClientBtn" class="btn btn-success flex-grow-1" type="button">Create client</button>
+            <button id="clearClientBtn" class="btn btn-outline-secondary" type="button">Clear</button>
+        </div>
+    </div>
+
+    <div class="column column-border contacts-col">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="panel-title" id="contactFormTitle">Add contact</span>
+            <span class="badge-counter" id="contactsCount">0</span>
+        </div>
+
+        <div class="input-group mb-2">
+            <input id="contactSearchInput" type="text" class="form-control" placeholder="Search contacts"/>
+            <button id="contactSearchBtn" class="btn btn-outline-primary" type="button">Search</button>
+        </div>
+
+        <div id="contactsList" class="mb-3 small-muted">No clients, create one</div>
+
+        <div class="mb-2">
+            <input id="contactFirstNameInput" type="text" class="form-control" placeholder="First name"/>
+        </div>
+        <div class="mb-2">
+            <input id="contactLastNameInput" type="text" class="form-control" placeholder="Last name"/>
+        </div>
+        <div class="mb-2">
+            <input id="contactEmailInput" type="email" class="form-control" placeholder="Email"/>
+        </div>
+        <div class="mb-2">
+            <input id="contactPhoneInput" type="text" class="form-control" placeholder="Phone"/>
+        </div>
+        <div class="d-flex gap-2">
+            <button id="addContactBtn" class="btn btn-primary flex-grow-1" type="button">Add contact</button>
+            <button id="clearContactBtn" class="btn btn-outline-secondary" type="button">Clear</button>
+            <button id="deleteContactBtn" class="btn btn-outline-danger" type="button">Del</button>
+        </div>
+        <div class="small-muted mt-1">Select client first.</div>
+    </div>
+
+    <div class="column tasks-col">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="panel-title" id="taskFormTitle">Add task</span>
+            <span class="badge-counter" id="tasksCount">0</span>
+        </div>
+
+        <div class="d-flex justify-content-end mb-2">
+            <a th:href="@{/api/export/tasks/excel}" class="btn btn-outline-success btn-sm me-2">
+                Export Excel
+            </a>
+            <a th:href="@{/api/export/tasks/pdf}" class="btn btn-outline-danger btn-sm">
+                Export PDF
+            </a>
+        </div>
+
+        <div id="tasksList" class="mb-3 small-muted">No clients, create one</div>
+
+        <div class="mb-2">
+            <input id="taskDescriptionInput" type="text" class="form-control" placeholder="Description"/>
+        </div>
+        <div class="mb-2">
+            <input id="taskDueDateInput" type="datetime-local" class="form-control"/>
+        </div>
+        <div class="mb-2">
+            <select id="taskStatusSelect" class="form-select">
+                <option value="OPEN">OPEN</option>
+                <option value="IN_PROGRESS">IN_PROGRESS</option>
+                <option value="DONE">DONE</option>
+            </select>
+        </div>
+        <div class="mb-2">
+            <select id="taskContactSelect" class="form-select">
+                <option value="">Select contact</option>
+            </select>
+        </div>
+        <div class="d-flex gap-2">
+            <button id="addTaskBtn" class="btn btn-primary flex-grow-1" type="button">Add task</button>
+            <button id="clearTaskBtn" class="btn btn-outline-secondary" type="button">Clear</button>
+            <button id="deleteTaskBtn" class="btn btn-outline-danger" type="button">Del</button>
+        </div>
+        <div class="small-muted mt-1">Select client and contact first.</div>
+    </div>
+</div>
+
+<div id="notificationsToastContainer" class="notifications-toast-container"></div>
+</body>
+</html>

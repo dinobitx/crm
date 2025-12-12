@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Task Chat</title>
+
+    <link rel="stylesheet" th:href="@{/css/chat.css}">
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+    <script th:src="@{/js/chat.js}"></script>
+</head>
+<body th:attr="data-room-id=${roomId},data-task-id=${taskId}">
+<header>
+    <h1 th:text="'Chat for task #' + ${taskId}"></h1>
+    <a th:href="@{/clients}">Back to CRM</a>
+</header>
+<div class="chat-container">
+    <div class="messages" id="messages"></div>
+    <form class="input-row">
+        <input id="messageInput" type="text" placeholder="Type message">
+        <button type="submit">Send</button>
+    </form>
+</div>
+</body>
+</html>

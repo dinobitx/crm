@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: crm
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/crm
+    username: crm
+    password: crm
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+        show_sql: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  cache:
+    type: redis
+
+  thymeleaf:
+    cache: false
+
+logging:
+  level:
+    root: INFO
+    org.springframework.web: INFO
+    org.springframework.security: INFO
+  file:
+    name: logs/app.log
+
+server:
+  port: 8080
+
+crm:
+  external-api-key: test-api-key-123
